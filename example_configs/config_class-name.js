@@ -1,7 +1,7 @@
 /*
-  * This is an example configuration file for the MMM-pages module.
+  * This is an example configuration file for the MMM-PagesCountdown module.
   *
-  * Since it uses only default modules besides MMM-pages, it is a good starting
+  * Since it uses only default modules besides MMM-PagesCountdown, it is a good starting
   * point for your configuration. You can add more modules if you want.
   *
   * It shows how to configure the module with class names. Checkout the
@@ -12,7 +12,8 @@
 let config = {
   modules: [
     {
-      module: 'MMM-pages',
+      module: 'MMM-PagesCountdown',
+      position: 'bottom_bar',
       config: {
         timings: {
           default: 5000,
@@ -31,7 +32,7 @@ let config = {
       position: 'top_bar',
       config: {
         compliments: {
-          anytime: ['Test MMM-pages: Class based configuration'],
+          anytime: ['Test MMM-PagesCountdown: Class based configuration'],
         }
       }
     },

@@ -1,34 +1,8 @@
-# MMM-pages
+# MMM-PagesCountdown
 
-## Project status
+A fork of [MMM-pages](https://github.com/edward-shen/MMM-pages) that rotates MagicMirror² pages and displays a countdown in the active page dot.
 
-This project is **mature** and in maintenance mode only. New features or fixes
-will not be actively made. If you'd like to see a feature or fix, please
-create a pull request.
-
-This repo is **not** abandoned. I will still respond to PRs, but support
-requests or bugs reports will not be monitored.
-
-If you'd like to be a maintainer to drive new features forward, please
-contribute to this repository before asking for maintainership. As this module
-is used by a lot of people, I need to ensure that a new maintainer can write
-high quality code and match the standards of the existing codebase.
-
-## Description
-
-This [MagicMirror²][mm] module allows you to have pages in your MagicMirror!
-Want to have more modules in your MagicMirror, but want to keep the format?
-Or, want to have grouped modules that are themed together? Look no further!
-
-![Example](example.webp)
-
-Note that this module does not provide any method of manually changing the page!
-You should ask other developers to add a notification to their modules, or add
-one yourself!
-
-## Page indicator
-
-To display what page you're on, I highly recommend checking out my [page indicator module][page indicator].
+The current dot starts white. As the page timer runs, gray sweeps clockwise from the top through both the fill and the edge. When the next page appears, the previous dot becomes a gray outline. Click or tap a dot to switch pages. A paused page or a page without a timer shows a solid white active dot.
 
 ## Installation
 
@@ -41,7 +15,7 @@ cd ~/MagicMirror/modules
 Clone this repository:
 
 ```bash
-git clone https://github.com/edward-shen/MMM-pages
+git clone https://github.com/eduff0/MMM-PagesCountdown
 ```
 
 ## Update
@@ -49,13 +23,15 @@ git clone https://github.com/edward-shen/MMM-pages
 Go to the module’s directory inside your MagicMirror's module directory and pull the latest version:
 
 ```bash
-cd ~/MagicMirror/modules/MMM-pages
+cd ~/MagicMirror/modules/MMM-PagesCountdown
 git pull
 ```
 
 ## Configuration
 
 To use this module, add a configuration to the modules array in the `config/config.js` file.
+
+To migrate, change the module name to `MMM-PagesCountdown`, set `position` to the old indicator's position, and remove the separate `MMM-page-indicator` entry. Keep the existing page groups and timings. When you set `fixed` explicitly, include `MMM-PagesCountdown` to show the dots on every regular page. To show the indicator only on selected pages, give this module the same classes as the old indicator and omit it from `fixed`.
 
 There are two ways to configure this module: Using the module names or using class names. The module name based configuration is easier to use, but has the limitation that you can only use one instance of each module. So if you want to use multiple instances of the same module, you have to use the class based configuration.
 
@@ -69,7 +45,8 @@ The first element of the array is the first page, the second element is the seco
 
 ```js
     {
-        module: "MMM-pages",
+        module: "MMM-PagesCountdown",
+        position: "bottom_bar",
         config: {
             timings: {
                 default: 5000,               // rotate every 5 seconds   
@@ -82,7 +59,7 @@ The first element of the array is the first page, the second element is the seco
             fixed: [                         // modules that are always shown
                 "clock",
                 "weather",
-                "MMM-page-indicator"
+                "MMM-PagesCountdown"
             ],
             hiddenPages: {                   // modules that are only shown on specific pages
                 "screenSaver": [
@@ -104,7 +81,8 @@ Instead of using the module name, you can also use a class name for each page. T
 
 ```js
     {
-        module: "MMM-pages",
+        module: "MMM-PagesCountdown",
+        position: "bottom_bar",
         config: {
             timings: {
                 default: 20000,      // rotate every 20 seconds
@@ -115,7 +93,7 @@ Instead of using the module name, you can also use a class name for each page. T
                 ["page1"],           // class name for page 1
                 ["page2"],           // class name for page 2
             ],
-            fixed: ["fixed_page"],
+            fixed: ["fixed_page", "MMM-PagesCountdown"],
             hiddenPages: {
                 "screenSaver": ["screensaver_page"],
                 "admin": ["admin_page"],
@@ -166,8 +144,8 @@ You have to add the class name to the config of the module you want to show on a
 
 | Option              | Type                       | Default Value            | Description |
 | ------------------- | -------------------------- | ------------------------ | ----------- |
-| `modules`           | `[[String...]...]`         | `[]`                     | A 2D String array of what each module should be on which page. Note that all entries must take their class name (e.g. this module's class name is `MMM-pages`, while the default modules may just have `newsfeed`, without the `MMM-` prefix. |
-| `fixed`             | `[String...]`              | `["MMM-page-indicator"]` | Which modules should show up all the time. |
+| `modules`           | `[[String...]...]`         | `[]`                     | A 2D String array of what each module should be on which page. Note that all entries must take their class name (e.g. this module's class name is `MMM-PagesCountdown`, while the default modules may just have `newsfeed`, without the `MMM-` prefix. |
+| `fixed`             | `[String...]`              | `["MMM-PagesCountdown"]` | Which modules should show up all the time. |
 | `excludes`          | *NA*                       | *NA*                     | **Deprecated**. Use `fixed` instead. |
 | `hiddenPages`       | `{String: [String...]...}` | `{}`                     | An Object defining special `hiddenPages` which are not available on the normal page rotation and only accessible via a notification. Modules defined in `fixed` are ignored and need to be also added if you wish to have them on any hidden page. |
 | `animationTime`     | `int`                      | `1000`                   | Fading animation time. Set to `0` for instant change. Value is in milliseconds (1 second = 1000 milliseconds). |
@@ -185,25 +163,25 @@ should consist of elements that should be on the second page, and so forth.
 
 ## Notifications
 
-The following is the list of notifications that MMM-pages will handle:
+The following is the list of notifications that MMM-PagesCountdown will handle:
 
 | Notification | Payload type | Description |
 | --- | --- | --- |
-| `PAGE_CHANGED`      | `int`           | MMM-pages will switch to the provided page index. |
-| `PAGE_INCREMENT`    | `int`, Optional | MMM-pages will increment the page, or by `n` times if a number is provided. Not providing a number is equivalent to sending a payload of `1`. If there are no more pages to increment by, this will loop around to the first page. |
-| `PAGE_DECREMENT`    | `int`, Optional | MMM-pages will decrement the page, or by `n` times if a number is provided. Not providing a number is equivalent to sending a payload of `1`. If there are no more pages to decrement by, this will loop around to the last page. |
-| `QUERY_PAGE_NUMBER` | *None*          | MMM-pages will respond with `PAGE_NUMBER_IS` with the current page index. |
-| `PAUSE_ROTATION`    | *None*          | If MMM-pages is set to rotate, this will pause rotation until a `RESUME_ROTATION` notification is sent. This does nothing if rotation was already paused. |
-| `RESUME_ROTATION`   | *None*          | If MMM-pages was requested to pause rotation, this will resume automatic rotation. This does nothing MMM-pages was not requested to pause. |
+| `PAGE_CHANGED`      | `int`           | MMM-PagesCountdown will switch to the provided page index. |
+| `PAGE_INCREMENT`    | `int`, Optional | MMM-PagesCountdown will increment the page, or by `n` times if a number is provided. Not providing a number is equivalent to sending a payload of `1`. If there are no more pages to increment by, this will loop around to the first page. |
+| `PAGE_DECREMENT`    | `int`, Optional | MMM-PagesCountdown will decrement the page, or by `n` times if a number is provided. Not providing a number is equivalent to sending a payload of `1`. If there are no more pages to decrement by, this will loop around to the last page. |
+| `QUERY_PAGE_NUMBER` | *None*          | MMM-PagesCountdown will respond with `PAGE_NUMBER_IS` with the current page index. |
+| `PAUSE_ROTATION`    | *None*          | If MMM-PagesCountdown is set to rotate, this will pause rotation until a `RESUME_ROTATION` notification is sent. This does nothing if rotation was already paused. |
+| `RESUME_ROTATION`   | *None*          | If MMM-PagesCountdown was requested to pause rotation, this will resume automatic rotation. This does nothing MMM-PagesCountdown was not requested to pause. |
 | `HOME_PAGE`         | *None*          | Return to the home page. If no home page is provided, return to the first page instead. |
-| `SHOW_HIDDEN_PAGE`  | `String`        | MMM-pages will switch to the provided hidden page name. |
-| `LEAVE_HIDDEN_PAGE` | *None*          | MMM-pages will leave the currently showing hidden page and return to the previous showing page index. |
+| `SHOW_HIDDEN_PAGE`  | `String`        | MMM-PagesCountdown will switch to the provided hidden page name. |
+| `LEAVE_HIDDEN_PAGE` | *None*          | MMM-PagesCountdown will leave the currently showing hidden page and return to the previous showing page index. |
 
-The following is the list of notifications that MMM-pages sends out:
+The following is the list of notifications that MMM-PagesCountdown sends out:
 
 | Notification        | Payload type | Description                                                                                                                                                    |
 | ------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MAX_PAGES_CHANGED` | `int`        | This is sent only once during initialization of MMM-pages. This contains the number of pages defined in `config.js`.                                           |
+| `MAX_PAGES_CHANGED` | `int`        | This is sent only once during initialization of MMM-PagesCountdown. This contains the number of pages defined in `config.js`.                                           |
 | `NEW_PAGE`          | `int`        | This notification is sent out on every page change and contains the current page index. This is to help other modules keep track of what the current page is. This is also sent out during initialization. |
 | `PAGE_NUMBER_IS`    | `int`        | Sent in response to a `QUERY_PAGE_NUMBER` notification. Returns the current page index. This notification sends the same payload as `NEW_PAGE`.                |
 
@@ -227,14 +205,14 @@ config in the config file. There is no way to dynamically change the pages you
 have. If there arises a need, please create an issue.
 
 This module does not enforce how other modules represents or even responds to
-MMM-pages notifications.
+MMM-PagesCountdown notifications.
 
 ### Initialization
 
 *This section provides documentation on what notifications the module sends on
 startup. This section isn't necessary to read for most users.*
 
-MMM-pages doesn't activate until we receive the `DOM_OBJECTS_CREATED`
+MMM-PagesCountdown doesn't activate until we receive the `DOM_OBJECTS_CREATED`
 notification, as that notification ensures all modules have been loaded. On this
 notification, we send two notifications out, `MAX_PAGES_CHANGED` and `NEW_PAGE`,
 so other modules that would like to keep synchronized of the starting page and
@@ -255,12 +233,7 @@ See also FAQ below.
 
 - How do I interact with different pages?
 
-  MMM-pages intentionally does not provide methods to interact with the pages.
-  This is intentional by design, as there are too many ways to interact with a
-  MagicMirror. [MMM-page-indicator][page indicator] does provide a way to click
-  on the circles to change pages, but this requires the ability to click or tap
-  on the circles itself. If no other method is available, MMM-pages provides an
-  automatic rotation feature.
+  Select a dot to go directly to that page. Other modules can still change pages by sending the notifications documented above.
 
 - Help! My module is (above/below) another module in the same region but I want
   it to be somewhere else!
@@ -289,4 +262,3 @@ If you want to contribute to this project, pleases use the following commands to
 - `npm run lint:fix` - Fix linting issues. Please run this before committing.
 
 [mm]: https://github.com/MagicMirrorOrg/MagicMirror
-[page indicator]: https://github.com/edward-shen/MMM-page-indicator

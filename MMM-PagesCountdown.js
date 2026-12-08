@@ -1,14 +1,12 @@
-Module.register('MMM-pages', {
+Module.register('MMM-PagesCountdown', {
 
   /**
-   * By default, we have don't pseudo-paginate any modules. We also exclude
-   * the page indicator by default, in case people actually want to use the
-   * sister module. We also don't rotate out modules by default.
+   * Keep the built-in indicator on every regular page by default.
    */
   defaults: {
     modules: [],
     excludes: [], // Keep for compatibility
-    fixed: ['MMM-page-indicator'],
+    fixed: ['MMM-PagesCountdown'],
     hiddenPages: {},
     animationTime: 1000,
     rotationTime: 0,
@@ -18,6 +16,57 @@ Module.register('MMM-pages', {
     rotationDelay: 10000,
     homePage: 0,
     useLockString: true,
+  },
+
+  getStyles() {
+    return ['page-countdown.css'];
+  },
+
+  getDom() {
+    const indicator = document.createElement('div');
+    indicator.className = 'pages-countdown';
+    indicator.setAttribute('role', 'group');
+    indicator.setAttribute('aria-label', 'Display pages');
+    this.indicatorButtons = this.config.modules.map((_, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.title = `Page ${index + 1}`;
+      button.setAttribute('aria-label', button.title);
+      button.addEventListener('click', () => {
+        this.sendNotification('PAGE_CHANGED', index);
+        this.notificationReceived('PAGE_CHANGED', index);
+      });
+
+      const dot = document.createElement('span');
+      dot.className = 'pages-countdown-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      button.append(dot);
+      indicator.append(button);
+      return button;
+    });
+    this.updateIndicator();
+    return indicator;
+  },
+
+  updateIndicator() {
+    this.sweep?.cancel();
+    this.sweep = null;
+    if (!this.indicatorButtons) return;
+
+    const page = Number(this.curPage);
+    this.indicatorButtons.forEach((button, index) => {
+      if (index === page) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+
+    const activeButton = this.indicatorButtons[page];
+    if (!activeButton || this.countdownDuration <= 0) return;
+
+    this.sweep = activeButton.firstElementChild.animate(
+      [{ '--pages-countdown-sweep': '0turn' }, { '--pages-countdown-sweep': '1turn' }],
+      { duration: this.countdownDuration, fill: 'forwards' }
+    );
+    this.sweep.currentTime = performance.now() - this.countdownStarted;
   },
 
   /**
@@ -41,20 +90,21 @@ Module.register('MMM-pages', {
     }
     this.curPage = this.config.homePage;
     this.rotationPaused = false;
+    this.countdownDuration = 0;
 
     // Compatibility
     if (this.config.excludes.length) {
-      Log.warn('[MMM-pages] The config option "excludes" is deprecated. Please use "fixed" instead.');
+      Log.warn('[MMM-PagesCountdown] The config option "excludes" is deprecated. Please use "fixed" instead.');
       this.config.fixed = this.config.excludes;
     }
 
     if (this.config.rotationFirstPage) {
-      Log.warn('[MMM-pages] The config option "rotationFirstPage" is deprecated. Please use "rotationHomePage" instead.');
+      Log.warn('[MMM-PagesCountdown] The config option "rotationFirstPage" is deprecated. Please use "rotationHomePage" instead.');
       this.config.rotationHomePage = this.config.rotationFirstPage;
     }
 
     if (this.config.rotationTime) {
-      Log.warn('[MMM-pages] The config option "rotationTime" is deprecated. Please use "timings" instead.');
+      Log.warn('[MMM-PagesCountdown] The config option "rotationTime" is deprecated. Please use "timings" instead.');
       this.config.timings.default = this.config.rotationTime;
     }
 
@@ -64,7 +114,7 @@ Module.register('MMM-pages', {
     this.config.rotationHomePage = Math.max(this.config.rotationHomePage, 0);
 
     if (!this.config.useLockString) {
-      Log.log('[MMM-pages] User opted to not use lock strings!');
+      Log.log('[MMM-PagesCountdown] User opted to not use lock strings!');
     }
   },
 
@@ -89,24 +139,24 @@ Module.register('MMM-pages', {
   notificationReceived(notification, payload) {
     switch (notification) {
       case 'PAGE_CHANGED':
-        Log.log(`[MMM-pages] received a notification to change to page ${payload} of type ${typeof payload}.`);
+        Log.log(`[MMM-PagesCountdown] received a notification to change to page ${payload} of type ${typeof payload}.`);
         this.curPage = payload;
         this.updatePages();
         break;
       case 'PAGE_INCREMENT':
-        Log.log('[MMM-pages] received a notification to increment pages!');
+        Log.log('[MMM-PagesCountdown] received a notification to increment pages!');
         this.changePageBy(payload, 1);
         this.updatePages();
         break;
       case 'PAGE_DECREMENT':
-        Log.log('[MMM-pages] received a notification to decrement pages!');
+        Log.log('[MMM-PagesCountdown] received a notification to decrement pages!');
         // We can't just pass in -payload for situations where payload is null
         // JS will coerce -payload to -0.
         this.changePageBy(payload ? -payload : payload, -1);
         this.updatePages();
         break;
       case 'DOM_OBJECTS_CREATED':
-        Log.log('[MMM-pages] received that all objects are created; will now hide things!');
+        Log.log('[MMM-PagesCountdown] received that all objects are created; will now hide things!');
         this.sendNotification('MAX_PAGES_CHANGED', this.config.modules.length);
         this.sendNotification('NEW_PAGE', this.curPage);
         this.animatePageChange();
@@ -125,12 +175,12 @@ Module.register('MMM-pages', {
         this.notificationReceived('PAGE_CHANGED', this.config.homePage);
         break;
       case 'SHOW_HIDDEN_PAGE':
-        Log.log(`[MMM-pages] received a notification to change to the hidden page "${payload}" of type "${typeof payload}".`);
+        Log.log(`[MMM-PagesCountdown] received a notification to change to the hidden page "${payload}" of type "${typeof payload}".`);
         this.setRotation(false);
         this.showHiddenPage(payload);
         break;
       case 'LEAVE_HIDDEN_PAGE':
-        Log.log('[MMM-pages] received a notification to leave the current hidden page.');
+        Log.log('[MMM-PagesCountdown] received a notification to leave the current hidden page.');
         this.animatePageChange();
         this.setRotation(true);
         break;
@@ -150,7 +200,7 @@ Module.register('MMM-pages', {
    */
   changePageBy(amt, fallback) {
     if (typeof amt !== 'number' && typeof fallback === 'undefined') {
-      Log.warn(`[MMM-pages] ${amt} is not a number!`);
+      Log.warn(`[MMM-PagesCountdown] ${amt} is not a number!`);
     }
 
     if (typeof amt === 'number' && !Number.isNaN(amt)) {
@@ -176,9 +226,11 @@ Module.register('MMM-pages', {
       this.animatePageChange();
       if (!this.rotationPaused) {
         this.resetTimerWithDelay(0);
+      } else {
+        this.updateIndicator();
       }
       this.sendNotification('NEW_PAGE', this.curPage);
-    } else { Log.error('[MMM-pages] Pages are not properly defined!'); }
+    } else { Log.error('[MMM-PagesCountdown] Pages are not properly defined!'); }
   },
 
   /**
@@ -227,43 +279,23 @@ Module.register('MMM-pages', {
    * @param {number} delay the delay, in milliseconds.
    */
   resetTimerWithDelay(delay) {
-    if (this.config.timings.default > 0 || Object.keys(this.config.timings).length > 1) {
-      // This timer is the auto rotate function.
-      clearInterval(this.timer);
-      // This is delay timer after manually updating.
-      clearInterval(this.delayTimer);
-      let currentRotationTime = this.config.timings.default;
-      if (this.config.timings[this.curPage]) {
-        currentRotationTime = this.config.timings[this.curPage];
-      }
-      const self = this;
+    clearTimeout(this.timer);
+    const { timings, rotationHomePage, homePage } = this.config;
+    const rotates = timings.default > 0 || Object.keys(timings).length > 1;
+    const duration = Number(rotates ? timings[this.curPage] || timings.default : rotationHomePage);
 
-      this.delayTimer = setTimeout(() => {
-        self.timer = setInterval(() => {
-          // Inform other modules and page change.
-          // MagicMirror automatically excludes the sender from receiving the
-          // message, so we need to trigger it for ourselves.
-          self.sendNotification('PAGE_INCREMENT');
-          self.notificationReceived('PAGE_INCREMENT');
-        }, currentRotationTime);
-      }, delay);
-    } else if (this.config.rotationHomePage > 0) {
-      // This timer is the auto rotate function.
-      clearInterval(this.timer);
-      // This is delay timer after manually updating.
-      clearInterval(this.delayTimer);
-      const self = this;
-
-      this.delayTimer = setTimeout(() => {
-        self.timer = setInterval(() => {
-          // Inform other modules and page change.
-          // MagicMirror automatically excludes the sender from receiving the
-          // message, so we need to trigger it for ourselves.
-          self.sendNotification('PAGE_CHANGED', 0);
-          self.notificationReceived('PAGE_CHANGED', self.config.homePage);
-        }, self.config.rotationHomePage);
-      }, delay);
+    this.countdownDuration = Number.isFinite(duration) && duration > 0 ? duration + (delay || 0) : 0;
+    this.countdownStarted = performance.now();
+    if (this.countdownDuration > 0) {
+      const notification = rotates ? 'PAGE_INCREMENT' : 'PAGE_CHANGED';
+      const payload = rotates ? undefined : homePage;
+      this.timer = setTimeout(() => {
+        // MagicMirror excludes the sender, so process the event here as well.
+        this.sendNotification(notification, payload);
+        this.notificationReceived(notification, payload);
+      }, this.countdownDuration);
     }
+    this.updateIndicator();
   },
 
   /**
@@ -276,17 +308,18 @@ Module.register('MMM-pages', {
    */
   setRotation(isRotating) {
     const stateBaseString = isRotating ? 'resum' : 'paus';
-    if (isRotating === this.rotationPaused) {
-      Log.warn(`[MMM-pages] was asked to ${stateBaseString}e but rotation is already ${stateBaseString}ed!`);
+    if (isRotating === !this.rotationPaused) {
+      Log.warn(`[MMM-PagesCountdown] was asked to ${stateBaseString}e but rotation is already ${stateBaseString}ed!`);
     } else {
-      Log.log(`[MMM-pages] ${stateBaseString}ing rotation`);
+      Log.log(`[MMM-PagesCountdown] ${stateBaseString}ing rotation`);
+      this.rotationPaused = !isRotating;
       if (!isRotating) {
-        clearInterval(this.timer);
-        clearInterval(this.delayTimer);
+        clearTimeout(this.timer);
+        this.countdownDuration = 0;
+        this.updateIndicator();
       } else {
-        this.resetTimerWithDelay(this.rotationDelay);
+        this.resetTimerWithDelay(this.config.rotationDelay);
       }
-      this.rotationPaused = isRotating;
     }
   },
 
@@ -300,7 +333,7 @@ Module.register('MMM-pages', {
     if (name in this.config.hiddenPages) {
       this.animatePageChange(name);
     } else {
-      Log.error(`[MMM-pages] Hidden page "${name}" does not exist!`);
+      Log.error(`[MMM-PagesCountdown] Hidden page "${name}" does not exist!`);
     }
   },
 });
