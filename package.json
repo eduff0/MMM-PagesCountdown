@@ -1,12 +1,11 @@
 {
-  "name": "mmm-pages",
-  "version": "1.6.0",
-  "description": "Add pages to your MagicMirror².",
-  "main": "MMM-pages.js",
-  "type": "commonjs",
+  "name": "mmm-pages-countdown",
+  "version": "1.1.0",
+  "description": "Rotate MagicMirror² pages with a built-in countdown indicator.",
+  "main": "MMM-PagesCountdown.js",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/edward-shen/MMM-pages.git"
+    "url": "git+https://github.com/eduff0/MMM-PagesCountdown.git"
   },
   "keywords": [
     "MagicMirror",
@@ -16,42 +15,18 @@
   "author": "Edward Shen",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/edward-shen/MMM-pages/issues"
+    "url": "https://github.com/eduff0/MMM-PagesCountdown/issues"
   },
-  "homepage": "https://github.com/edward-shen/MMM-pages#readme",
+  "homepage": "https://github.com/eduff0/MMM-PagesCountdown#readme",
   "scripts": {
-    "demo": "cd ../../ && MM_CONFIG_FILE=modules/MMM-pages/example_configs/demo.config.js node --run start:dev",
-    "demo:minimal:class": "cd ../../ && MM_CONFIG_FILE=modules/MMM-pages/example_configs/demo-minimal-class.config.js node --run start:dev",
-    "demo:minimal:module": "cd ../../ && MM_CONFIG_FILE=modules/MMM-pages/example_configs/demo-minimal-module.config.js node --run start:dev",
-    "demo:rotation": "cd ../../ && MM_CONFIG_FILE=modules/MMM-pages/example_configs/demo-rotation.config.js node --run start:dev",
-    "demo:debug": "cd ../../ && MM_CONFIG_FILE=modules/MMM-pages/example_configs/demo-debug.config.js node --run start:dev",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
-    "prepare": "simple-git-hooks || true",
-    "release": "commit-and-tag-version --commit-all --config ./changelog.config.mjs",
-    "test": "node --run lint && node --run test:unit",
-    "test:unit": "node --test tests/unit/**/*.test.js"
-  },
-  "simple-git-hooks": {
-    "pre-commit": "npx lint-staged"
-  },
-  "lint-staged": {
-    "*": [
-      "eslint --fix"
-    ]
+    "test": "npm run lint"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@eslint/markdown": "^9.0.0",
-    "@stylistic/eslint-plugin": "^6.0.1",
-    "commit-and-tag-version": "^13.5.0",
-    "eslint": "^10.16.0",
-    "eslint-plugin-jsdoc": "^65.6.1",
-    "globals": "^17.14.0",
-    "lint-staged": "^17.6.3",
-    "simple-git-hooks": "^2.14.0"
-  },
-  "allowScripts": {
-    "simple-git-hooks@2.14.0": true
+    "@eslint/js": "^9.23.0",
+    "@stylistic/eslint-plugin": "^4.2.0",
+    "eslint": "^9.23.0",
+    "globals": "^16.0.0"
   }
 }

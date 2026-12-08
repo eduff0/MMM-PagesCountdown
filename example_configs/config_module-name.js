@@ -1,8 +1,19 @@
+/*
+  * This is an example configuration file for the MMM-PagesCountdown module.
+  *
+  * Since it uses only default modules besides MMM-PagesCountdown, it is a good starting
+  * point for your configuration. You can add more modules if you want.
+  *
+  * It shows how to configure the module with module names. Checkout the
+  * "Module name based configuration" section in the README.
+  *
+*/
+
 let config = {
-  logLevel: ['INFO', 'LOG', 'WARN', 'ERROR', 'DEBUG'], // Add "DEBUG" for even more logging
   modules: [
     {
-      module: 'MMM-pages',
+      module: 'MMM-PagesCountdown',
+      position: 'bottom_bar',
       config: {
         timings: {
           default: 5000,
@@ -12,30 +23,7 @@ let config = {
           ['compliments'],
           ['clock'],
           ['newsfeed'],
-          ['compliments'],
-          ['clock'],
-          ['newsfeed'],
-          ['compliments'],
-          ['clock'],
-          ['newsfeed'],
-          ['compliments'],
-          ['clock'],
-          ['newsfeed'],
-          ['compliments'],
-          ['clock'],
-          ['newsfeed'],
-          ['compliments'],
-          ['clock'],
-          ['newsfeed'],
         ]
-      }
-    },
-    {
-      module: 'MMM-page-indicator',
-      classes: 'fixed_page',
-      position: 'bottom_bar',
-      config: {
-        activeBright: true
       }
     },
     {
@@ -43,7 +31,7 @@ let config = {
       position: 'top_bar',
       config: {
         compliments: {
-          anytime: ['Test MMM-pages: Module name based configuration'],
+          anytime: ['Test MMM-PagesCountdown: Module name based configuration'],
         }
       }
     },
@@ -66,5 +54,5 @@ let config = {
   ]
 };
 
-/** ************* DO NOT EDIT THE LINE BELOW */
+/** ************* DO NOT EDIT THE LINE BELOW ***************/
 if (typeof module !== 'undefined') { module.exports = config; }

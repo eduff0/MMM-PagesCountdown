@@ -1,0 +1,40 @@
+@property --pages-countdown-sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0turn;
+}
+
+.pages-countdown {
+  --pages-countdown-dim: var(--color-text-dimmed, #666);
+  --pages-countdown-bright: var(--color-text-bright, #fff);
+  text-align: center;
+}
+
+.pages-countdown button {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  margin: 0 6px;
+  padding: 5px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pages-countdown-dot {
+  display: block;
+  width: 0.43em;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 1px solid var(--pages-countdown-dim);
+  border-radius: 50%;
+}
+
+.pages-countdown [aria-current='page'] .pages-countdown-dot {
+  border: 0;
+  background: conic-gradient(
+    var(--pages-countdown-dim) 0turn var(--pages-countdown-sweep),
+    var(--pages-countdown-bright) var(--pages-countdown-sweep) 1turn
+  );
+}

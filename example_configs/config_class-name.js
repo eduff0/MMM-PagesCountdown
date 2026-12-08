@@ -1,45 +1,49 @@
 /*
-  * This is an example configuration file for the MMM-pages module.
+  * This is an example configuration file for the MMM-PagesCountdown module.
   *
-  * Since it uses only default modules besides MMM-pages, it is a good starting
+  * Since it uses only default modules besides MMM-PagesCountdown, it is a good starting
   * point for your configuration. You can add more modules if you want.
   *
-  * It shows how to configure the module with module names. Checkout the
-  * "Module name based configuration" section in the README.
+  * It shows how to configure the module with class names. Checkout the
+  * "Class based configuration" section in the README.
   *
 */
 
 let config = {
   modules: [
     {
-      module: 'MMM-pages',
+      module: 'MMM-PagesCountdown',
+      position: 'bottom_bar',
       config: {
         timings: {
           default: 5000,
           2: 20000
         },
         modules: [
-          ['compliments'],
-          ['clock'],
-          ['newsfeed'],
+          ['page0'],
+          ['page1'],
+          ['page2'],
         ]
       }
     },
     {
       module: 'compliments',
+      classes: 'page0 page1 page2',
       position: 'top_bar',
       config: {
         compliments: {
-          anytime: ['Test MMM-pages: Module name based configuration'],
+          anytime: ['Test MMM-PagesCountdown: Class based configuration'],
         }
       }
     },
     {
       module: 'clock',
-      position: 'top_bar'
+      classes: 'page1',
+      position: 'bottom_bar'
     },
     {
       module: 'newsfeed',
+      classes: 'page2',
       position: 'middle_center',
       config: {
         feeds: [
@@ -53,5 +57,5 @@ let config = {
   ]
 };
 
-/** ************* DO NOT EDIT THE LINE BELOW */
+/** ************* DO NOT EDIT THE LINE BELOW ***************/
 if (typeof module !== 'undefined') { module.exports = config; }
